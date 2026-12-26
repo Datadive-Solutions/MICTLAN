@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mictlan-supabase",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-Command", "$env:MICTLAN_DEMO=''; streamlit run app/streamlit_app.py --server.port 8502 --server.address localhost --server.headless true --browser.gatherUsageStats false"],
+      "port": 8502
+    },
+    {
+      "name": "mictlan-demo",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-Command", "$env:MICTLAN_DEMO='1'; streamlit run app/streamlit_app.py --server.port 8501 --server.address localhost --server.headless true --browser.gatherUsageStats false"],
+      "port": 8501
+    }
+  ]
+}

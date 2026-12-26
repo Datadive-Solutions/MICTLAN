@@ -1,0 +1,19 @@
+name: Mantener Supabase activo
+
+# El plan gratuito pausa el proyecto tras una semana sin actividad.
+on:
+  schedule:
+    - cron: "0 12 */3 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  consulta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: curl --fail --silent --show-error "$URL/rest/v1/viajes?select=id&limit=1" -H "apikey: $KEY"

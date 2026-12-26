@@ -1,0 +1,10 @@
+# generado en cada corrida
+datos/
+__pycache__/
+*.pyc
+.pytest_cache/
+# secretos y temporales
+.env
+~$*.xlsx
+.streamlit/secrets.toml
+MANAGMENT.txt

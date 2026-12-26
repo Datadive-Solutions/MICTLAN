@@ -1,0 +1,42 @@
+name: Extraccion quincenal
+
+# Dias 1 y 16 a las 09:00 UTC (03:00 CDMX).
+on:
+  schedule:
+    - cron: "0 9 1,16 * *"
+  workflow_dispatch:
+
+concurrency:
+  group: extraccion
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  extraer_y_cargar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      # El runner arranca sin Excel: se lee todo de nuevo desde la plantilla.
+      - run: python -m mictlan extraer
+      - name: Cargar a Supabase
+        if: ${{ !cancelled() }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python -m mictlan.cargar
+      - name: Guardar Excel y reportes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: extraccion-${{ github.run_number }}
+          path: |
+            datos/salida/
+            datos/logs/
+          retention-days: 90

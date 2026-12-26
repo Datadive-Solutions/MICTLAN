@@ -1,0 +1,92 @@
+proyecto:
+  nombre: "mictlan"
+  destino: "asia"
+
+red:
+  timeout: 30
+  max_reintentos: 3
+  delay_entre_requests: 3.0     # minimo entre peticiones al mismo dominio
+  jitter: 0.5
+  respetar_robots: false         # la paginacion y el detalle omiten lo que robots.txt prohibe
+
+proxies:
+  habilitado: true              # la espera por dominio aplica igual con o sin proxy
+  fuente: "https://api.proxyscrape.com/v4/free-proxy-list/get?request=display_proxies&proxy_format=protocolipport&format=text&protocol=http"
+  url_validacion: "https://example.com/"   # neutral: no carga a las agencias
+  texto_validacion: ["Example Domain"]
+  objetivo: 4
+  max_candidatos: 180
+  validadores: 50
+  timeout_validacion: 4
+  timeout_conexion: 5           # solo el primer intento usa proxy; los reintentos van directos
+  fallos_para_pausar: 6         # fallos seguidos antes de pasar a conexion directa
+  refresco_minutos: 15
+
+user_agents:
+  modo: "fijo"                  # por_request | por_sesion | fijo
+
+concurrencia:
+  workers_listado: 1
+  workers_detalle: 2
+
+almacenamiento:
+  plantilla: "./plantillas/Base itinerarios.xlsx"   # no se modifica; se copia la primera vez
+  directorio: "./datos/salida"
+  archivo: "base_itinerarios.xlsx"
+  hoja: "Base"
+  backup_antes_de_actualizar: true
+  directorio_backups: "./datos/backups"
+  max_backups: 30
+  flush_cada: 10
+  # Columna M "Precio total en MXN". {f} = numero de fila. PROPUESTA, confirmar.
+  formula_total_mxn: '=IF(OR(J{f}="",AND(K{f}<>"MXN",N{f}="")),"",(J{f}+L{f})*IF(K{f}="MXN",1,N{f}))'
+
+debug:
+  activo: true
+  guardar_html: true
+  directorio_html: "./datos/debug_html"
+
+logs:
+  directorio: "./datos/logs"
+  nivel: "INFO"
+
+# Catalogo de fuentes.
+#   paginacion.tipo: parametro_url | api_json | ninguna | boton_js (no implementada)
+#   selector_links:  selector CSS de los <a> objetivo dentro del contenedor (null = por definir)
+fuentes:
+  megatravel:
+    agencia: "Mega Travel"
+    url: "https://www.megatravel.com.mx/viajes-{destino}"
+    destinos: {asia: "asia", medio-oriente: "medio-oriente", sudamerica: "sudamerica", europa: "europa", mexico: "por-mexico"}
+    paginacion: {tipo: "parametro_url", parametro: "page", max_paginas: 30}
+    # Tabla completa del listado; los carruseles de destacados repiten viajes.
+    selector_links: 'section[aria-label="Listado de programas"] table tbody a[href^="/viaje/"]'
+  petra:
+    agencia: "Petra"
+    url: "https://www.petra.mx/web-region-lista.shtml?regid={destino}"
+    destinos: {asia: 9, medio-oriente: 8, sudamerica: 5, europa: 6, mexico: 2}   # 8 = Africa y Oriente, 5 = Centro y Sudamerica, 6 = Europa
+    # "Sig." solo pagina en el navegador (DataTables): la API entrega todas las filas de una vez.
+    paginacion:
+      tipo: "api_json"
+      url_api: "https://ws.petra.mx/api/CircuitosGridByRegion/{destino}"
+      campo_id: "Circuito_Id"
+      plantilla_link: "https://www.petra.mx/cto.shtml?cid={id}"
+    delay: 8                    # su web pide 10 s; bajado a 8 el 2026-12-23
+  consolid:
+    agencia: "Operadora Consolid"
+    url: "https://operadoraconsolid.com/{destino}"
+    destinos:
+      asia: "viajes/viajes-a-asia"
+      medio-oriente: "viajes/viajes-a-medio-oriente"
+      sudamerica: "viajes/viajes-a-sudamerica"
+      europa: "viajes/viajes-a-europa"
+      mexico: "viajes/viajes-a-mexico"
+      mexico-top: "top-10/nacionales"     # trae viajes que no salen en el listado de Mexico
+    paginacion: {tipo: "ninguna"}   # todos los viajes vienen en el HTML; los filtros son locales
+    selector_links: 'div.travel-item a[href^="/viaje/"]'
+  tourmundial:
+    agencia: "Tourmundial"
+    url: "https://agencias.tourmundial.mx/es/holidays/availability?theme={destino}"
+    destinos: {asia: 5878}
+    paginacion: {tipo: "boton_js", selector_siguiente: "button.ui-paginator-next"}
+    selector_links: null

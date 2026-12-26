@@ -1,0 +1,7 @@
+streamlit>=1.40
+pandas
+requests
+openpyxl
+beautifulsoup4
+lxml
+PyYAML
