@@ -16,4 +16,5 @@ jobs:
       - env:
           URL: ${{ secrets.SUPABASE_URL }}
           KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: curl --fail --silent --show-error "$URL/rest/v1/viajes?select=id&limit=1" -H "apikey: $KEY"
+        run: |
+          curl--fail --silent --show-error "$URL/rest/v1/viajes?select=id&limit=1" -H "apikey: $KEY"
